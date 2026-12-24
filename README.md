@@ -70,3 +70,9 @@ npm run check
 运行所需的角色和场景资源随仓库提供。部分美术工具使用另行提供的原始建模工程，运行游戏无需安装 Blender。场景按游戏玩法设计，室内结构为原创。地图资料包含 [© OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) 的数据。
 
 第三方组件的许可见 [Three.js](public/THREE-LICENSE.txt) 和 [fflate](docs/FFLATE-LICENSE.txt)。胜利舞曲《Pocket Disco》由 Sound 生成。更多制作说明见[开发文档](client/README.md)。
+
+## 自动发布
+
+`main` 是线上游戏的发布分支。这里的客户端、公共资源、共享逻辑和房间服务会在构建与测试通过后同步到[原试玩地址](https://halo-break-07.stillchub4.chatgpt.site/)。查看[线上版本](https://halo-break-07.stillchub4.chatgpt.site/build-info.json)可以核对正在运行的 Git 提交。
+
+修改游戏代码后先运行 `npm run check`，将重新生成的 `public/game.js` 与 `public/crew/cast.bin` 一起提交。数据库迁移、依赖和托管配置需要单独发布。自动更新保留线上数据库和原来的房间链接。
