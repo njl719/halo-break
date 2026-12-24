@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.mp3 binary
+*.bin binary
+*.orb binary
+*.jpg binary
+*.png binary
+*.mp4 binary
+*.woff2 binary
+public/game.js linguist-generated=true -diff
+package-lock.json linguist-generated=true

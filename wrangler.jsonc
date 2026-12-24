@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "halo-break",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-04-01",
+  "assets": { "directory": "public" },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "halo-break-local",
+      // Placeholder for offline development. All npm commands use a local database.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

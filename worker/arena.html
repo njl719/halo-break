@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1734">
+<title>星环截击 | 鹤鸣风光</title>
+<meta name="description" content="星环截击「鹤鸣风光」南区更新。32 栋楼可探索，沿楼梯登上天台，从楼层开窗处跃回室外。支持六人组队、个人混战、三档人机和自由漫游。">
+<meta property="og:title" content="星环截击 | 鹤鸣风光">
+<meta property="og:description" content="鹤鸣风光 32 栋楼开放，进教室、逛书库、登天台。组队或混战，支持好友和人机补位。">
+<meta property="og:image" content="/zone4.jpg?v=10.1">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/arena.css?v=11.0" fetchpriority="high">
+<script src="/game.js?v=11.1" defer fetchpriority="high"></script>
+<link rel="preload" href="/crew/cast.bin?v=6.2" as="fetch" crossorigin>
+</head>
+<body>
+<canvas id="screen" aria-label="星环截击三维竞技场"></canvas><canvas id="effects" aria-hidden="true"></canvas>
+<section id="lobby" hidden>
+ <div class="topbar">
+  <div class="brand"><i class="sigil"><i></i></i><span>HALO<b>BREAK</b></span><em>07</em></div>
+  <div class="identity"><label>呼号<input id="nick" maxlength="12" aria-label="公开昵称" autocomplete="off" spellcheck="false" placeholder="输入昵称"></label>
+  <button class="minor" id="openCareer">生涯</button><button class="minor" id="help">玩法</button><button class="minor" id="settings">设置</button></div>
+ </div>
+ <div id="homePane">
+  <div class="zone"><i></i>云巅竞技场 <b>/</b> 好友对战</div>
+  <h1>星环<em>截击</em></h1>
+  <div class="ribbon"><b>1 - 6 人</b><span>组队对抗</span><span>个人混战</span></div>
+  <div class="mainButtons"><button id="create" class="cta">创建房间 <i class="chev"></i></button><button id="join" class="plain">加入房间</button><button id="botPractice" class="plain">人机练习</button></div>
+  <div class="solo"><button id="play">单人挑战 <b>60s</b></button><span></span><button id="openRanks">共享排行榜 <b id="best">000000</b></button></div>
+  <div id="quick"><button id="schoolVisit" title="鹤鸣风光全景地图">鹤鸣风光</button><button id="parkour">高低竞速</button><button id="warmup">30 秒热身</button><button id="workshopBtn">玩法工坊</button></div>
+ </div>
+ <div id="squad" hidden>
+  <header><div><small class="tag" id="roomType">好友对战</small><h2 id="roomTitle"></h2></div><div class="roomTools"><button id="rulesBtn" class="minor">地图与补位</button><button id="leave" class="minor">退出房间</button></div></header>
+  <div class="invitebar"><span>房号</span><strong id="roomCode"></strong><button id="invite">复制邀请链接</button><button id="partyBtn">表情 ♡</button></div>
+  <div id="teamBar"><button id="blueTeam">加入青队</button><button id="redTeam">加入赤队</button></div>
+  <div class="roster" id="roster"></div>
+  <div class="statusLine"><span id="roomInfo"></span><span id="ping"></span></div>
+  <div id="roomActions"><button class="cta" id="launch">开始对战</button><button class="plain" id="readyMark">准备</button><button id="roomScore" class="plain" hidden>本局详情</button></div>
+ </div>
+ <div id="skins" aria-label="选择外观"></div>
+ <button id="agentTag" title="全身展示"><b id="pilotLabel"></b><i></i><span id="pilotId"></span><b>图鉴 ›</b></button>
+ <div class="dock">
+  <div class="equipment"><small class="tag" id="code"></small><strong id="name"></strong><div id="kind"></div><button id="opticDock" type="button" title="切换狙击镜 (X)" hidden></button></div>
+  <div id="slots" aria-label="选择出击武器"></div>
+ </div>
+</section>
+<section id="cinema" aria-label="精彩回放" hidden>
+ <header><span class="tag">本机回放　 /　 动作重建</span><button id="closeFilm" class="minor">返回结算</button></header>
+ <div id="playback">
+  <input id="scrub" type="range" aria-label="回放进度" min="0" max="1" step=".001" value="0">
+  <div class="playControls">
+   <button class="minor" id="toggleFilm">暂停</button><button class="minor" id="slowFilm">慢放 ×0.5</button>
+   <span id="runtime"></span>
+   <select id="orient" aria-label="视频比例"><option value="wide">横版 16∶9</option><option value="tall">竖版 9∶16</option></select>
+   <button class="cta" id="encodeFilm">保存视频</button>
+  </div>
+  <p class="hint" id="recordHint" aria-live="polite"></p>
+ </div>
+</section>
+<section id="honours" hidden aria-label="对战结算">
+ <header><button id="backToRoom" class="minor">‹　返回房间</button>
+  <nav class="scores" aria-label="赛后"><button id="allScores" class="minor">本局详情</button><button id="viewCareer" class="minor">生涯</button><button id="matchPhoto" class="minor">本局合影</button></nav>
+  <nav class="demoTools" aria-label="胜利秀"><button id="previewNext" class="minor">换个角色</button><button id="shareDance" class="minor">复制链接</button><button id="equipPreview" class="minor">使用角色</button></nav>
+ </header>
+ <button id="stageTap" hidden type="button" aria-label="点角色重播胜利秀"></button>
+ <div id="stageControls">
+  <button id="danceToggle" class="minor">播放胜利舞</button>
+  <button id="danceSong" class="minor" aria-pressed="true">音乐开</button>
+  <button id="filmDance" class="minor" title="保存 9∶16 竖屏短片">存短片</button>
+ </div>
+ <div id="stageRecord" hidden><output id="stageStatus" role="status"></output><button id="dropTake" class="minor">取消</button></div>
+ <div class="actions">
+  <button class="cta" id="again">再来一局</button><button class="plain" id="watch">精彩回放</button>
+  <button class="plain" id="shareRound">复制战报</button><button class="plain" id="saveCard">保存战绩图</button>
+ </div>
+ <output id="scoreSummary" aria-live="polite"></output>
+</section>
+<section id="portraits" hidden aria-label="角色图鉴">
+ <div id="turntable"></div>
+ <header><div class="brand"><i class="sigil"><i></i></i><span id="galleryTitle">角色图鉴</span></div><div class="portraitActions"><button id="encoreDemo" class="minor">胜利秀</button><button class="minor" id="skinToggle" hidden>换装</button><button class="minor" id="groupShot" aria-pressed="false">多人合影</button><button class="minor" id="closeGallery">返回大厅</button></div></header>
+ <div class="biography"><small id="cardSub"></small><h2 id="cardName"></h2><b id="quip"></b><p id="story"></p></div>
+ <div class="photoTools">
+  <button id="tapAction">互动</button><button id="trial" aria-pressed="false" title="预览跑动、跳跃、横移、后退和蹲伏">试跑</button><button id="switchPose">庆祝</button><button id="switchLens">近景</button>
+  <button id="switchZone"></button><button id="snapshot" aria-live="polite">保存照片</button>
+ </div>
+ <div id="dressRow"><div id="casting"></div><div class="outfitActions"><button id="filmMove" title="保存 9∶16 竖屏动作短片"><i aria-hidden="true"></i>保存动作</button><button id="wear" class="cta">使用角色</button></div></div>
+ <div id="clipStatus" hidden><div><span id="clipTime" role="status"></span><progress id="clipBar" max="100" value="0"></progress></div><button id="clipStop" class="minor">取消</button></div>
+ <div id="dragHint">拖动旋转　/　滚轮缩放</div>
+</section>
+<section id="forge" aria-label="刀具工坊" hidden>
+ <div id="forgeDrag"></div>
+ <header><span class="tag">刀具工坊　 /　 COLLECTION</span><button id="forgeExit" class="minor">返回大厅</button></header>
+ <div id="bladeInfo"><small id="forgeIndex"></small><h2 id="forgeTitle"></h2><p id="forgeNote"></p></div>
+ <div id="forgeHint">拖动旋转　 /　 三款刀具属性相同</div>
+ <div id="forgeBar"><div id="forgeList"></div><button id="forgeEquip" class="cta">装备刀具</button></div>
+</section>
+<section id="backdrop" hidden>
+ <div id="prompt" class="panel">
+  <small id="badge" class="tag"></small><h2 id="title"></h2><div id="msg"></div><div id="notes"></div>
+  <div id="board"><div id="sync"></div><button id="resultRank" class="plain">共享排行榜</button></div>
+  <div id="resumeRow"><button id="go" class="cta">继续战斗</button><button id="home" class="plain">返回大厅</button></div>
+  <div class="secondary"><button id="soloEncore" hidden>重看胜利秀</button><button id="retryCourse" hidden>重跑</button><button id="changeCourse" hidden>换赛道</button><button id="midInvite" hidden>复制邀请链接</button><button id="pauseSettings">操作和音效设置</button></div>
+ </div>
+</section>
+<dialog id="setup">
+ <header><strong id="setupTitle">创建好友房</strong><button data-close aria-label="关闭">×</button></header>
+ <form id="entry">
+  <div id="setupScroll">
+  <div id="chooseMode">
+   <button type="button" id="modeTeam" class="selected"><em>01　TEAM</em><b>组队对抗</b><small>每队最多 3 人</small></button>
+   <button type="button" id="modeFfa"><em>02　FFA</em><b>个人混战</b><small>各自为战，争夺第一</small></button>
+  </div>
+  <div id="rulePanel">
+   <div id="mapChoices" role="group" aria-label="选择地图">
+    <button type="button" data-arena="0"><img src="/zone0.jpg?v=7" alt="" loading="lazy" fetchpriority="low"><span>云巅庭院</span></button>
+    <button type="button" data-arena="1"><img src="/zone1.jpg?v=7" alt="" loading="lazy" fetchpriority="low"><span>霓虹船坞</span></button>
+    <button type="button" data-arena="2"><img src="/zone2.jpg?v=7" alt="" loading="lazy" fetchpriority="low"><span>赤金沙海</span></button>
+    <button type="button" data-arena="3"><img src="/zone3.jpg?v=10" alt="" loading="lazy" fetchpriority="low"><span>鹤鸣湖畔</span></button>
+    <button type="button" data-arena="4"><img src="/zone4.jpg?v=10.1" alt="" loading="lazy" fetchpriority="low"><span>鹤鸣风光</span></button>
+   </div>
+   <div id="mapGuide"></div>
+   <label id="venueLine" hidden><b>开局地点</b><select id="venueChoice" aria-label="选择校园开局地点"></select></label>
+   <div class="optionLine"><b>机器人补位</b><div class="stepper">
+    <button type="button" id="lessBots" aria-label="减少补位人数">−</button>
+    <output id="population" aria-live="polite"></output>
+    <button type="button" id="moreBots" aria-label="增加机器人">＋</button>
+   </div></div>
+   <div class="optionLine" id="levelLine"><b>人机难度</b><div id="difficulties">
+    <button type="button" data-level="0">新手</button><button type="button" data-level="1">标准</button><button type="button" data-level="2">高手</button>
+   </div></div>
+   <div class="hint" id="fillNote"></div>
+   <details id="workshop">
+    <summary><strong>玩法工坊</strong><span id="kitSummary"></span></summary>
+    <div class="ruleArea">
+     <div class="quickSets"><button type="button" data-kit="0">码头快攻</button><button type="button" data-kit="1">奶娃拔刀赛</button><button type="button" data-kit="2">沙海狙击</button><button type="button" data-kit="3">鹤鸣飞跃</button></div>
+     <div class="optionLine"><b>限时</b><div id="clocks"><button type="button">30 秒</button><button type="button">60 秒</button><button type="button">120 秒</button><button type="button">5 分钟</button></div></div>
+     <label class="optionLine"><b>武器</b><select id="arsenal"><option value="0">全武器</option><option value="1">刀锋对决 / 短刀、听雨</option><option value="2">街角突击 / 赤狐、雷鸣</option><option value="3">精确射击 / 白隼、极夜</option></select></label>
+     <label class="check"><input type="checkbox" id="enableDrops">争夺补给，恢复 35 点生命</label>
+     <label class="check" id="curveLine"><input type="checkbox" id="dynamicLevel">独自练习时，随战绩调整机器人难度</label>
+     <button class="plain" type="button" id="sendBuild">复制玩法链接</button>
+     <div class="hint" id="buildHint">好友打开后可按同一规则开新房。一起玩请在房间里复制邀请链接。</div>
+    </div>
+   </details>
+  </div>
+  <label id="roomField" class="field">房间号<input id="roomInput" placeholder="输入 7 位房号" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+  <label id="nickField" class="field">房内昵称<input id="entryNick" maxlength="12" autocomplete="off" spellcheck="false" required></label>
+  <div id="suitField" class="choiceLine"><span>角色</span><div id="entrySuits"></div></div>
+  <label id="directField" class="check"><input checked type="checkbox" id="fastLink">好友直连加速</label>
+  <div class="hint" id="directInfo">直连可能让同房玩家看到你的网络地址。关闭后通过服务器同步。请只向好友分享房号，昵称对房内玩家可见。</div>
+  </div>
+  <div class="notice" id="entryStatus" aria-live="polite"></div>
+  <button id="confirmRoom" class="cta" type="submit">创建房间</button>
+ </form>
+</dialog>
+<dialog id="schoolAtlas" aria-labelledby="schoolTitle">
+ <a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 贡献者</a>
+ <header><div><b id="schoolTitle">鹤鸣风光</b><span>南北全景</span></div>
+ <nav id="mapTabs"><button id="gisTab" aria-pressed="false">校园鸟瞰</button><button id="outdoorTab" aria-pressed="true">全校地标</button><button id="indoorTab" aria-pressed="false">楼内探索</button></nav>
+ <button id="closeAtlas" aria-label="关闭全校地图">×</button></header>
+ <div id="surveyPane" hidden>
+  <div id="surveySurface" tabindex="0" aria-label="校园鸟瞰。拖动平移，滚轮缩放，点击楼宇进入楼层。"><div id="surveyLabels" role="group" aria-label="校园地标"></div></div>
+  <div id="surveyViews" role="group" aria-label="校园取景"></div>
+  <div id="surveyTools" role="group" aria-label="调整视角">
+   <button id="surveyPlus" aria-label="放大">＋</button><button id="surveyMinus" aria-label="缩小">−</button>
+   <button id="surveyLeft" aria-label="左转">↶</button><button id="surveyRight" aria-label="右转">↷</button>
+   <button id="surveyReset" aria-label="恢复原视角">复位</button>
+   <button id="surveyNames" aria-label="显示校园标注" aria-pressed="true">标注</button>
+  </div>
+  <div id="surveyInfo"><div><strong id="surveyName"></strong><span id="surveyHint" aria-live="polite">正在载入校园模型…</span></div>
+  <button id="surveyWalk" class="cta">从这里漫游</button></div>
+ </div>
+ <div id="atlasNav">
+  <canvas id="schoolPlan" width="360" height="800" aria-label="点击编号选择地标"></canvas>
+  <div id="schoolPlaces"></div>
+  <section id="indoorPanel" hidden>
+   <div id="houseKinds" role="group" aria-label="建筑类型"><button>图书馆</button><button>教学楼</button><button>宿舍楼</button></div>
+   <select id="houseChoice" aria-label="选择楼宇"></select>
+   <div id="floorHeading">选择楼层</div>
+   <div id="floorPicks" role="group" aria-label="选择楼层"></div>
+   <p id="floorHelp">沿黄线走楼梯<br>青色标记处可跳窗</p>
+   <span>游戏原创室内布局</span>
+  </section>
+ </div>
+ <div id="atlasActions">
+  <div id="districtNo"></div>
+  <h2 id="placeName"></h2>
+  <p id="atlasCaption" aria-live="polite"></p>
+  <div><button class="cta" id="visitNow">从这里漫游</button><button class="plain" id="tourCampus">环校打卡</button><button class="plain" id="trainHere">全校人机</button><button class="plain" id="hostHere">开好友房</button></div>
+ </div>
+</dialog>
+<dialog id="courseHub">
+ <header><strong>高低竞速</strong><button data-close aria-label="关闭">×</button></header>
+ <div id="courseTiles"></div>
+ <div class="courseInfo"><b id="courseName"></b><span id="coursePB"></span></div>
+ <p id="courseText"></p>
+ <p id="courseHelp" class="hint"></p>
+ <div id="courseActions"><button id="runCourse" class="cta">开始试跑</button><button id="fightCourse" class="plain">同图人机</button><button id="shareCourse" class="plain">约好友挑战</button></div>
+</dialog>
+<dialog id="settingsPanel">
+ <header><strong>操作与声音</strong><button data-close aria-label="关闭">×</button></header>
+ <label class="slide">视角灵敏度<input id="sense" type="range" min="20" max="180" step="5" value="75"><output id="senseText"></output></label>
+ <label class="slide">开镜灵敏度<input id="fine" type="range" min="40" max="160" step="5" value="90"><output id="fineText"></output></label>
+   <label class="field">极夜配镜<select id="opticSetting"><option value="0">轻环　2×</option><option value="1">星轨　4.7×</option><option value="2">远岫　8×</option></select></label>
+  <p class="hint" id="opticGuide">装备极夜后，按 X 或点倍率键换镜。开镜时滚轮向上放大，向下缩小。</p>
+  <label class="field" id="aimOptions">右键开镜<select id="aimMode" aria-describedby="aimAdvice"><option value="toggle">单击切换（推荐）</option><option value="hold">按住开镜</option></select></label>
+ <p id="aimAdvice" class="hint">在 Edge 中，松开右键再转动视角，避免误关标签页。也可直接按 Z 开关瞄准镜。</p>
+ <label class="slide">主音量<input id="volume" type="range" min="0" max="100" step="5" value="80"><output id="volumeText"></output></label>
+ <div class="buttonRow"><button id="sound" class="plain">全部声音　开</button><button id="music" class="plain">大厅与胜利音乐　开</button></div>
+ <label class="check"><input type="checkbox" id="headphones" checked>耳机空间音效</label>
+ <label class="field">画面精度<select id="quality"><option value="0.8">流畅</option><option value="1">标准</option><option value="1.5">高清</option><option value="2">极致</option></select></label>
+ <label class="check"><input type="checkbox" id="steady">减少冲刺晃动和闪光</label>
+ <label class="check"><input type="checkbox" id="adaptive" checked>掉帧时自动降低场景精度</label>
+ <p class="hint">狙击镜会自动降低转向速度。设备发热或画面卡顿时可调至「流畅」。</p>
+</dialog>
+<dialog id="how">
+ <header><strong>行动指南</strong><button data-close aria-label="关闭">×</button></header>
+ <div class="guides">
+  <b>楼内探索</b><p>打开全校地图，切换到「楼内探索」。选择 32 栋楼中的一栋，可从指定楼层开始漫游，也能选择室内人机或好友房。楼梯可以一直走到天台。遇到青色窗沿，向前走并按空格或跳跃键。楼层布局为游戏原创。</p>
+  <b>鹤鸣风光</b><p>选择地标自由漫游，或点「环校打卡」从南大门出发，循黄色路线走过 14 站。漫游时按 M 或点左上角雷达，可以切换地点，或从当前地点步行导航。全校对战支持个人和组队，出生区逐局在图书馆前、致远广场、南区田径场和驭马体育公园轮换。对局中按住 M 或按住雷达看全图，走蓝色天桥可往返南北区。5 分钟长局每局轮转四个集结区，补给与重生点随之移动。存活的玩家可留守或转场。</p>
+  <p>校园底图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color:#8afbee">OpenStreetMap 贡献者</a>。场景按游戏比例调整。</p>
+  <b>好友对战</b><p>房主创建房间并复制邀请链接，好友进房后可自由选队。房主确认人齐即可开始。每局 30、60、120 或 300 秒，击破数多的一方获胜。重生后短暂免伤，开火会解除保护。</p>
+  <b>高低竞速</b><p>从大厅选一条路线。移动后开始计时，按顺序穿过光环，金色踏板自动起跳。可从坡道上高台，也能用空格连跳。按 T 或在菜单中选择重跑。最佳成绩保存在这台设备上，约好友挑战分享的是同一条路线。</p>
+  <b>人机练习</b><p>点「人机练习」可独自开局。选择「补至 2 人」单挑，选 6 人可练 3 对 3。房主也能在房间里调整地图、人数与难度，好友加入优先占位。人机局与好友局独立计分，不进入单人挑战排行榜。</p>
+  <b>自定玩法</b><p>在玩法工坊组合模式、地图、人数、武器、时长和补给。复制玩法链接可让好友开相同规则的新房。勾选动态难度后，单人时净击破达到 2 或 5 提高一档或两档，低至 −2 降一档，好友进场则恢复基础难度。</p>
+  <b>武器选择</b><p>白隼适合中距点射，赤狐贴身速射，雷鸣近距离霰弹覆盖。极夜可选 2× 轻环、4.7× 星轨和 8× 远岫。按 4 装备，X 轮换配镜，开镜时滚轮调整倍率。触屏点倍率键。点第 5 格进入刀具工坊，三款短刀属性相同。第 6 格是听雨长刀，距离更远，挥击间隔更长。选奶娃可直接装备听雨。</p>
+  <b>电脑操作</b><p>WASD 移动，Shift 冲刺，空格跳跃，C 蹲伏。左键射击。单击右键或按 Z 切换开镜，松开右键再移动鼠标。可在「操作与声音」改为按住开镜。R 换弹，F 检视，V 切到常用刀，5 短刀，6 听雨，数字 1 到 6 或滚轮换武器，房间内 E 向移动方向闪步，G 戴冠、H 比心、B 笑哭，Q 切回上一把。Tab 查看战绩，Esc 打开菜单。</p>
+  <b>手机操作</b><p>横屏游玩。左侧摇杆移动，向前推到底冲刺。右侧滑动瞄准，开火键可拖动。点瞄准切换开镜，长按战绩看比分。房间内点闪步快速位移，点表情依次发出戴冠、比心、笑哭。</p>
+  <b>单人挑战</b><p>60 秒击落无人机，优先瞄准橙色核心。补给可以回血，最后 20 秒迎战旗舰。昵称和个人最佳成绩会公开上榜，请使用游戏昵称。</p>
+ </div>
+</dialog>
+<dialog id="ranks">
+ <header><strong>单人挑战排行榜</strong><button id="closeRanks" aria-label="关闭">×</button></header>
+ <div id="mine"></div><div class="table"><table><thead><tr><th>排名</th><th>玩家</th><th>击落</th><th>命中率</th><th>最高分</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <div class="hint">每个浏览器保留个人最高分，前 30 名上榜。同分按达成时间排序。</div>
+ <footer><button id="refresh">刷新</button><button id="copy">复制挑战链接</button><button id="erase" hidden>删除我的记录</button></footer>
+</dialog>
+<dialog id="career">
+ <header><strong>飞行生涯</strong><button data-close aria-label="关闭">×</button></header>
+ <section id="levelStrip"><small id="levelCode" class="tag"></small><h2 id="levelName"></h2>
+  <progress id="levelMeter" max="100" value="0"></progress><p id="levelNext"></p></section>
+ <div id="recordTotals"></div>
+ <div id="dailyCard"><b>每日目标</b><strong id="taskName"></strong><span id="taskCount"></span></div>
+ <div class="awardHeading"><b>个人称号</b><span id="titleHelp">点击已解锁的称号，佩戴到战报</span></div>
+ <div id="titles"></div>
+ <p class="hint">经验、称号和每日进度保存在此浏览器。所有武器和角色免费使用，称号不改变属性。</p>
+ <details id="updates"><summary>飞行日志　/　版本 11.1</summary>
+  <p>分享链接会提前加载舞曲，点击角色就能播放。网络短暂中断后会重试。</p>
+  <p>获胜后你的角色会登台庆祝。到角色图鉴点「胜利秀」，试试扎啤的专属舞步。可跳过、重播和保存竖屏短片。单人挑战刷新本机最高分也能触发。重连后在本局详情里可以重看结算。</p>
+    <p>鹤鸣风光更新南区道路、楼群与绿化，修正门窗和楼梯的显示。极夜支持三套配镜。切换武器和换弹结束前的短按可以接续开火。</p>
+  <p>鹤鸣风光支持拖动、缩放和旋转 3D 鸟瞰视角。点楼宇进入楼层，漫游时按 M 换地点。全校地图的室内和道路服务于游戏玩法。</p>
+  <p>鹤鸣风光地图开放 32 栋楼，新增楼层预览、室内开局、跨层人机和天台。建筑内部采用游戏原创布局。青色窗沿可翻越。</p>
+  <p>五张地图开放高低路线。鹤鸣风光贯通南北两区，支持地标漫游和 5 分钟对战。上花廊、穿货桥、跳石台，或踩鹤鸣湖畔的金色踏板飞到天桥。高低竞速可单人练习。</p>
+  <p>减少网络波动时人物突然倒滑的情况。开镜默认单击右键，也可以按 Z。刷新后重进同一房间，能接着这一局打。</p>
+  <p>点奶娃看捧腹大笑，给鹈骑换上玄冕雪骑，再点一下看北极熊反客为主。图鉴里可以保存竖屏动作短片。</p>
+  <p>新增本地精彩回放、角色拍照、每日目标与结果分享。完赛后在「本局详情」里告诉我们你最想改善的体验。</p>
+ </details>
+</dialog>
+<dialog id="result"><header><strong id="roundName">本局战绩</strong><button data-close aria-label="关闭">×</button></header><div class="table"><table><thead><tr><th>队伍</th><th>玩家</th><th>击破</th><th>阵亡</th><th>伤害</th></tr></thead><tbody id="results"></tbody></table></div>
+ <div id="poll"><b>这局体验如何？</b><div id="topics"></div><div class="hint" id="pollInfo" aria-live="polite"></div></div>
+ <footer><button class="plain" id="watchAgain">返回结算画面</button><button class="minor" data-close>关闭</button></footer>
+</dialog>
+<dialog id="sharePanel"><header><strong>复制分享内容</strong><button data-close aria-label="关闭">×</button></header><input id="shareText" readonly aria-label="链接"></dialog>
+<div id="mobile" hidden>
+ <button hidden id="miniPlan" aria-label="校园地图"></button><div id="stick"><i id="nub"></i></div><button id="fireBtn">开火</button><button id="adsBtn">瞄准</button><button id="opticBtn" hidden>4.7×</button><button id="reloadBtn">换弹</button><button id="inspectBtn">检视</button><button id="nextBtn">切枪</button><button id="jumpBtn">跳</button><button id="duckBtn">蹲</button><button id="pulseBtn" hidden>闪步</button><button id="reactBtn" hidden>表情</button><button id="scoreBtn">战绩</button><button id="pauseBtn">菜单</button>
+</div>
+<button id="rotate">横放手机进入战场</button>
+<div id="toast" role="status" hidden></div>
+<div id="loading"><div class="brand"><i class="sigil"><i></i></i> HALO<b>BREAK</b></div><div id="progress">正在进入云巅竞技场</div><button class="minor" id="reloadPage" hidden>重新加载</button></div>
+
+</body></html>

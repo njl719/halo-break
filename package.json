@@ -1,0 +1,33 @@
+{
+  "name": "halo-break",
+  "version": "11.1.0",
+  "private": true,
+  "description": "星环截击 | A WebGL multiplayer arena with friend rooms, bot practice and victory shows.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "homepage": "https://halo-break-07.stillchub4.chatgpt.site/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/njl719/halo-break.git"
+  },
+  "scripts": {
+    "build": "node client/build.mjs",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "dev": "npm run build && npm run db:local && wrangler dev --local --ip 127.0.0.1 --port 8787 --inspector-port 0",
+    "typecheck": "tsc --noEmit --pretty false",
+    "test": "node scripts/test.mjs",
+    "check": "npm run build && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260515.1",
+    "drizzle-orm": "0.45.2",
+    "esbuild": "0.28.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.92.0"
+  }
+}
